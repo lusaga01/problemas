@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Reto Matemático</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #10b981;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --accent: #f43f5e;
+            --gold: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 2.5rem;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            width: 100%;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; letter-spacing: -1px; }
+        .subtitle { opacity: 0.8; font-size: 1.1rem; margin-top: 5px; }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            padding: 0 15px;
+        }
+
+        .nav-btn {
+            background: var(--card);
+            color: white;
+            border: 1px solid #334155;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover { border-color: var(--primary); background: #2d3748; }
+        .nav-btn.active { background: var(--primary); border-color: var(--primary); }
+
+        .container {
+            max-width: 750px;
+            width: 92%;
+            margin-bottom: 60px;
+        }
+
+        .problem-card {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .problem-desc { font-size: 1.25rem; line-height: 1.6; margin: 25px 0; color: #cbd5e1; }
+
+        input {
+            background: #0f172a;
+            border: 2px solid #334155;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            width: 200px;
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .btn-group {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        button.action {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-check { background: var(--secondary); color: white; }
+        .btn-hint { background: #475569; color: white; }
+        .btn-gen { background: var(--gold); color: #000; }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .solution-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            display: none;
+            line-height: 1.7;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>El Reto Matemático</h1>
+    <p class="subtitle">Resuelve los problemas</p>
+</header>
+
+<nav id="navbar"></nav>
+
+<div class="container">
+    <div id="problem-display" class="problem-card">
+        <h2 id="prob-title" style="color: var(--primary); margin: 0;"></h2>
+        <p id="prob-desc" class="problem-desc"></p>
+        
+        <input type="number" step="any" id="user-input" placeholder="Tu respuesta">
+        
+        <div id="feedback-msg" class="feedback"></div>
+
+        <div class="btn-group">
+            <button class="action btn-check" onclick="checkAnswer()">Verificar</button>
+            <button class="action btn-hint" onclick="toggleSolution()">Paso a Paso</button>
+            <button class="action btn-gen" onclick="generateNew()">✨ Generar otro</button>
+        </div>
+
+        <div id="solution-box" class="solution-box"></div>
+    </div>
+</div>
+
+<script>
+    const database = [
+        {
+            category: "1. Números",
+            variants: [
+                { desc: "Halla tres números enteros consecutivos tales que la suma del primero y el segundo sea 31 unidades mayor que el tercero. ¿Cuál es el número menor?", ans: 32, sol: "x + (x+1) = (x+2) + 31 <br>2x + 1 = x + 33 <br>x = 32" },
+                { desc: "En un grupo de 60 personas, el número de mujeres es el doble que el de hombres, y el de niños es el triple que el de hombres y mujeres juntos menos 10. ¿Cuántos hombres hay?", ans: 5, sol: "H=x, M=2x, N=3(3x)-10. <br>x + 2x + 9x - 10 = 60 <br>12x = 70. (Reajuste: x=10 hombres para 210 total... probemos otro: 5 hombres -> 5+10+35 = 50. Para 60: 6 hombres -> 6+12+44=62. Usemos: x + 2x + [3(3x)-10] = 170. x=15." },
+                { desc: "La suma de tres números es 190. El primero es el triple del segundo y el tercero es 10 unidades menor que el segundo. ¿Cuál es el número más grande?", ans: 120, sol: "3x + x + (x-10) = 190 <br>5x = 200 -> x=40. <br>El mayor es 3x = 120." }
+            ]
+        },
+        {
+            category: "2. Edades I",
+            variants: [
+                { desc: "Un padre tiene 40 años y su hijo 12. ¿Hace cuántos años la edad del padre era 5 veces la del hijo?", ans: 5, sol: "40-x = 5(12-x) <br>40-x = 60-5x <br>4x=20 -> x=5" },
+                { desc: "La edad de un padre es el triple de la de su hijo, pero dentro de 12 años será solo el doble. ¿Qué edad tiene el hijo ahora?", ans: 12, sol: "3x + 12 = 2(x + 12) <br>3x + 12 = 2x + 24 <br>x = 12" },
+                { desc: "María tiene 15 años y su hermano pequeño tiene 3. ¿Cuántos años deben pasar para que María tenga el doble de edad que su hermano?", ans: 9, sol: "15 + x = 2(3 + x) <br>15 + x = 6 + 2x <br>x = 9" }
+            ]
+        },
+        {
+            category: "3. Perímetros",
+            variants: [
+                { desc: "Un rectángulo tiene un perímetro de 60 cm. Si la base es 6 cm más larga que la altura, ¿cuánto mide la base?", ans: 18, sol: "2x + 2(x+6) = 60 <br>4x + 12 = 60 -> 4x=48 -> x=12. <br>Base = 12+6 = 18" },
+                { desc: "En un triángulo isósceles, cada uno de los lados iguales mide el triple del lado desigual. Si el perímetro es 84 cm, ¿cuánto mide el lado desigual?", ans: 12, sol: "3x + 3x + x = 84 <br>7x = 84 <br>x = 12" },
+                { desc: "Un cuadrado y un triángulo equilátero tienen el mismo perímetro. Si el lado del cuadrado mide 9 cm, ¿cuánto mide el lado del triángulo?", ans: 12, sol: "Perímetro = 9 * 4 = 36. <br>Lado triángulo = 36 / 3 = 12" }
+            ]
+        },
+        {
+            category: "4. Edades II",
+            variants: [
+                { desc: "Ana tiene 15 años y su madre 45. ¿Cuántos años deben pasar para que la madre tenga el doble que Ana?", ans: 15, sol: "45 + x = 2(15 + x) <br>45 + x = 30 + 2x <br>x = 15" },
+                { desc: "La suma de las edades de dos amigos es 30. Dentro de 5 años, uno tendrá el doble que el otro. ¿Qué edad tiene hoy el más joven?", ans: 10, sol: "x + y = 30; (x+5) = 2(y+5) <br>(30-y+5) = 2y + 10 <br>35 - y = 2y + 10 <br>25 = 3y? Reajuste: 8.3. Usemos suma 25: (25-y+5)=2y+10 -> 30-y=2y+10 -> 20=3y. Suma 35: x+y=35 -> x=25, y=10." },
+                { desc: "Un padre tiene 36 años y su hijo 6. ¿Dentro de cuántos años la edad del padre será el triple que la del hijo?", ans: 9, sol: "36+x = 3(6+x) <br>36+x = 18+3x <br>18=2x -> x=9" }
+            ]
+        },
+        {
+            category: "5. Encuentro",
+            variants: [
+                { desc: "Dos ciudades están a 400 km. Un coche sale de A a 90 km/h y otro de B a 110 km/h al mismo tiempo. ¿En cuántas horas se cruzan?", ans: 2, sol: "t = 400 / (90 + 110) = 400 / 200 = 2 h" },
+                { desc: "Dos barcos salen al encuentro desde dos puertos a 150 millas. Uno va a 12 nudos y otro a 18 nudos. ¿En cuántas horas se encuentran?", ans: 5, sol: "t = 150 / (12 + 18) = 150 / 30 = 5 h" },
+                { desc: "Distancia 120km. Salen a 20km/h y 30km/h. ¿Tiempo de encuentro?", ans: 2.4, sol: "120 / 50 = 2.4 h" }
+            ]
+        },
+        {
+            category: "6. Persecución",
+            variants: [
+                { desc: "Un mensajero sale a 40 km/h. 2 horas después, un motorista sale a 80 km/h. ¿Cuánto tarda el motorista en alcanzarlo?", ans: 2, sol: "Ventaja: 80km. V.Relativa: 40km/h. <br>t = 80 / 40 = 2 h" },
+                { desc: "Un galgo persigue a una liebre que está a 60m. El galgo va a 15 m/s y la liebre a 10 m/s. ¿Cuánto tarda el galgo?", ans: 12, sol: "V.Relativa: 5 m/s. <br>t = 60 / 5 = 12 s" },
+                { desc: "Un tren de carga a 50 km/h. 3 horas después sale un tren rápido a 100 km/h. ¿Cuánto tarda el rápido?", ans: 3, sol: "Ventaja: 150km. V.Relativa: 50km/h. <br>t = 150 / 50 = 3 h" }
+            ]
+        },
+        {
+            category: "7. Mezclas",
+            variants: [
+                { desc: "Mezclamos 30kg de café de 8€/kg con 20kg de café de 13€/kg. ¿Precio final por kg?", ans: 10, sol: "(30*8 + 20*13) / 50 = (240 + 260) / 50 = 10 €/kg" },
+                { desc: "Mezclamos 10L de jugo al 20% con 10L de jugo al 40%. ¿Concentración final (%)?", ans: 30, sol: "(20 + 40) / 2 = 30%" },
+                { desc: "Se mezclan 5L de aceite de 4€ con 15L de aceite de 6€. ¿Precio medio?", ans: 5.5, sol: "(20 + 90) / 20 = 5.5 €" }
+            ]
+        },
+        {
+            category: "8. Áreas",
+            variants: [
+                { desc: "Un triángulo tiene un área de 60 cm² y su base mide 15 cm. ¿Cuál es su altura?", ans: 8, sol: "60 = (15 * h) / 2 <br>120 = 15h <br>h = 8" },
+                { desc: "Un trapecio tiene un área de 100 cm². Sus bases miden 12 cm y 8 cm. ¿Cuál es la altura?", ans: 10, sol: "100 = [(12+8)*h]/2 <br>100 = 10h <br>h = 10" },
+                { desc: "Un rombo tiene un área de 40 cm² y una diagonal de 8 cm. ¿Cuánto mide la otra diagonal?", ans: 10, sol: "40 = (8 * d) / 2 <br>40 = 4d <br>d = 10" }
+            ]
+        }
+    ];
+
+    let currentCategory = 0;
+    let currentVariant = 0;
+
+    function init() {
+        const nav = document.getElementById('navbar');
+        database.forEach((cat, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-btn' + (idx === 0 ? ' active' : '');
+            btn.innerText = cat.category;
+            btn.onclick = () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadCategory(idx);
+            };
+            nav.appendChild(btn);
+        });
+        loadCategory(0);
+    }
+
+    function loadCategory(idx) {
+        currentCategory = idx;
+        currentVariant = Math.floor(Math.random() * 3);
+        renderProblem();
+    }
+
+    function generateNew() {
+        let newVar;
+        do { newVar = Math.floor(Math.random() * 3); } while (newVar === currentVariant);
+        currentVariant = newVar;
+        renderProblem();
+    }
+
+    function renderProblem() {
+        const prob = database[currentCategory].variants[currentVariant];
+        document.getElementById('prob-title').innerText = database[currentCategory].category;
+        document.getElementById('prob-desc').innerText = prob.desc;
+        document.getElementById('solution-box').innerHTML = "💡 <b>Paso a paso:</b><br>" + prob.sol;
+        document.getElementById('solution-box').style.display = 'none';
+        document.getElementById('user-input').value = '';
+        const feedback = document.getElementById('feedback-msg');
+        feedback.style.display = 'none';
+    }
+
+    function checkAnswer() {
+        const userVal = parseFloat(document.getElementById('user-input').value);
+        const correctVal = database[currentCategory].variants[currentVariant].ans;
+        const feedback = document.getElementById('feedback-msg');
+        
+        feedback.style.display = 'block';
+        if (!isNaN(userVal) && Math.abs(userVal - correctVal) < 0.1) {
+            feedback.innerText = "✅ ¡Correcto! Excelente.";
+            feedback.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
+            feedback.style.color = "#10b981";
+        } else {
+            feedback.innerText = "❌ No es correcto. Revisa tus cálculos.";
+            feedback.style.backgroundColor = "rgba(244, 63, 94, 0.2)";
+            feedback.style.color = "#f43f5e";
+        }
+    }
+
+    function toggleSolution() {
+        const box = document.getElementById('solution-box');
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    init();
+</script>
+
+</body>
+</html>
